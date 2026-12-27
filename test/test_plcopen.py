@@ -470,6 +470,23 @@ def test_n4():
         pass
 
 
+def test_n4_checks_names_as_written():
+    """Names of types, interfaces, classes and programs are checked in the
+    spelling used in the source, like the names of functions and variables."""
+    f = 'st/plcopen-n4-names.st'
+    fdump = f'{f}.dump.json'
+    warns, rc = run_checker([f], args=['-c', 'st/plcopen-n4-names.config.json'])
+    assert rc == 0, warns
+    n4 = filter_warns(warns, 'PLCOPEN-N4')
+    pattern = r'Identifier (\w+) does not match required case lower_snake_case'
+    flagged = sorted(re.fullmatch(pattern, w.msg).group(1) for w in n4)
+    assert flagged == sorted([
+        'BadMode', 'BadLevel', 'BadWord', 'BadAlias', 'BadSamples', 'BadPoint',
+        'BadText', 'BadPtr', 'IBad', 'BadValve', 'BadPrg']), flagged
+    with DumpManager(fdump):
+        pass
+
+
 def test_n5_var_external_is_not_a_local():
     """`VAR_EXTERNAL` refers to the global: it shadows nothing (IEC 61131-3,
     2.4.3, table 16a)."""

@@ -80,13 +80,16 @@ let pou_name_and_loc = function
     let ti = S.FunctionBlock.get_ti fb.id in
     let name = display_name_of_ti ti (S.FunctionBlock.get_name fb.id) in
     Some (name, ti.linenr, ti.col)
-  | S.IECProgram (_, p) -> Some (p.name, p.ti.linenr, p.ti.col)
-  | S.IECClass (_, c) -> Some (c.class_name, c.class_ti.linenr, c.class_ti.col)
-  | S.IECInterface (_, i) -> Some (i.interface_name, i.interface_ti.linenr, i.interface_ti.col)
+  | S.IECProgram (_, p) ->
+    Some (display_name_of_ti p.ti p.name, p.ti.linenr, p.ti.col)
+  | S.IECClass (_, c) ->
+    Some (display_name_of_ti c.class_ti c.class_name, c.class_ti.linenr, c.class_ti.col)
+  | S.IECInterface (_, i) ->
+    Some (display_name_of_ti i.interface_ti i.interface_name, i.interface_ti.linenr, i.interface_ti.col)
   | S.IECConfiguration _ | S.IECType _ -> None
 
 let type_name_and_loc = function
-  | S.IECType (_, ti, (name, _)) -> Some (name, ti.linenr, ti.col)
+  | S.IECType (_, ti, (name, _)) -> Some (display_name_of_ti ti name, ti.linenr, ti.col)
   | _ -> None
 
 let check_elem cfg elem =

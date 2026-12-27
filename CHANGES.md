@@ -1,3 +1,8 @@
+## Unreleased
+
+### Bugfixes
+- `PLCOpen-N4`: check `PROGRAM`, `CLASS`, `INTERFACE` and `TYPE` names in the spelling used in the source; they were checked in upper case, so every name was reported for a lower-case convention (#90, @zerafachris)
+
 ## 0.5.0 (2026-11-28)
 
 ### New detectors

@@ -1,0 +1,10 @@
+{
+  "detectors": { "enabled": ["PLCOPEN-N4"] },
+  "naming_conventions": {
+    "case": {
+      "pou": "lower_snake_case",
+      "type": "lower_snake_case",
+      "variable": "lower_snake_case"
+    }
+  }
+}
