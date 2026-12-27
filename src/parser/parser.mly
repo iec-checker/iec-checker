@@ -104,6 +104,12 @@
         ~f:Syntax.SymVar.add_sel
     | [] -> assert false
 
+  (* A type declaration rule names the type with its uppercased spelling and
+     the spelling used in the source: keep the latter as the raw text of the
+     token info, like for the names of the other program organization units. *)
+  let mk_type_decl pos ((name, raw), spec) =
+    (TI.create_at pos raw, (name, spec))
+
   let stmt_list_of_option = function
     | None -> []
     | Some l -> l
@@ -812,7 +818,7 @@ let simple_type_name :=
 
 let enum_type_name :=
   | id = T_IDENTIFIER;
-  { let name, _ = id in name }
+  { let name, (ti : TI.t) = id in (name, ti.TI.raw) }
 
 (* let array_type_name :=         *)
 (*   | id = T_IDENTIFIER;         *)
@@ -826,13 +832,13 @@ let data_type_decl :=
   | T_TYPE; ~ = list(type_decl); T_END_TYPE; <>
 
 let type_decl :=
-  | d = simple_type_decl;   option(T_SEMICOLON); { (TI.create_at $startpos (fst d), d) }
-  | d = subrange_type_decl; option(T_SEMICOLON); { (TI.create_at $startpos (fst d), d) }
-  | d = enum_type_decl;     option(T_SEMICOLON); { (TI.create_at $startpos (fst d), d) }
-  | d = array_type_decl;    option(T_SEMICOLON); { (TI.create_at $startpos (fst d), d) }
-  | d = struct_type_decl;   option(T_SEMICOLON); { (TI.create_at $startpos (fst d), d) }
-  | d = str_type_decl;      option(T_SEMICOLON); { (TI.create_at $startpos (fst d), d) }
-  | d = ref_type_decl;      option(T_SEMICOLON); { (TI.create_at $startpos (fst d), d) }
+  | d = simple_type_decl;   option(T_SEMICOLON); { mk_type_decl $startpos d }
+  | d = subrange_type_decl; option(T_SEMICOLON); { mk_type_decl $startpos d }
+  | d = enum_type_decl;     option(T_SEMICOLON); { mk_type_decl $startpos d }
+  | d = array_type_decl;    option(T_SEMICOLON); { mk_type_decl $startpos d }
+  | d = struct_type_decl;   option(T_SEMICOLON); { mk_type_decl $startpos d }
+  | d = str_type_decl;      option(T_SEMICOLON); { mk_type_decl $startpos d }
+  | d = ref_type_decl;      option(T_SEMICOLON); { mk_type_decl $startpos d }
 
 (* Helper rules to resolve shift/reduce conflicts in types declaration *)
 (* let type_decl_helper :=                                     *)
@@ -840,7 +846,7 @@ let type_decl :=
 (*   { let name, _ = name_id in (name, ty) }                   *)
 let type_decl_helper_opt :=
   | name_id = T_IDENTIFIER; T_COLON; ty = option(type_spec_helper);
-  { let name, _ = name_id in (name, ty) }
+  { let name, (ti : TI.t) = name_id in ((name, ti.TI.raw), ty) }
 (* Same as elem_type_name, but with length of strings. *)
 let type_spec_helper :=
   | ~ = numeric_type_name; <>
@@ -866,7 +872,8 @@ let simple_type_decl :=
   }
   | ty_name_id = T_IDENTIFIER; T_COLON; ty_decl = simple_type_access; ci = optional_assign(constant_expr);
   {
-    let ty_name, _ = ty_name_id in
+    let name, (ti : TI.t) = ty_name_id in
+    let ty_name = (name, ti.TI.raw) in
     let ty_spec = Syntax.DTySpecSimple(ty_decl) in
     ty_name, Syntax.DTyDeclSingleElement(ty_spec, ci)
   }
